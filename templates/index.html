@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Mini FS Web Simulator</title></head>
+<body>
+<h1>Mini File System Web Simulator</h1>
+<p><a href="{{ url_for('home') }}">Back to Home</a></p>
+
+<h2>Create a disk</h2>
+<form method="post" action="{{ url_for('create') }}">
+  Disk name: <input name="disk_name" placeholder="disk.img"><br>
+  Blocks: <input name="blocks" value="256"><br>
+  Block size: <input name="blocksize" value="4096"><br>
+  Max files: <input name="maxfiles" value="128"><br>
+  <button>Create</button>
+</form>
+
+<h2>Upload / Import a disk (.img)</h2>
+<form method="post" action="{{ url_for('upload_disk') }}" enctype="multipart/form-data">
+  <input type="file" name="diskfile" accept=".img">
+  <label><input type="checkbox" name="overwrite"> Overwrite if exists</label>
+  <button type="submit">Upload Disk</button>
+</form>
+
+<h2>Available disks</h2>
+<ul>
+{% for d in disks %}
+  <li>
+    <a href="{{ url_for('view_disk', disk=d) }}">{{ d }}</a>
+    <a href="{{ url_for('download_disk', disk=d) }}">[Download]</a>
+    <form method="post" action="{{ url_for('delete_disk', disk=d) }}" style="display:inline" onsubmit="return confirm('Delete entire disk {{ d }}? This will remove all files on that disk.')">
+      <button type="submit">Delete disk</button>
+    </form>
+  </li>
+{% else %}
+  <li>(no disks yet)</li>
+{% endfor %}
+</ul>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul>
+    {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+</body>
+</html>

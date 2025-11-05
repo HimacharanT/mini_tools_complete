@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Edit {{ filename }} on {{ disk }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; padding:1rem; }
+    textarea { width: 100%; max-width: 100%; box-sizing: border-box; font-family: monospace; }
+    .meta { margin-bottom: .5rem; color: #333; }
+  </style>
+</head>
+<body>
+<h1>Edit: {{ filename }}</h1>
+<p><a href="{{ url_for('view_disk', disk=disk) }}">Back to disk</a> | <a href="{{ url_for('home') }}">Home</a></p>
+
+{% if binary %}
+  <p><strong>Note:</strong> File contained non-text bytes; shown with replacement characters. Saving will overwrite file with this text encoded as UTF-8.</p>
+{% endif %}
+
+<div class="meta">
+  Word count: <span id="wordCount">{{ word_count }}</span>
+  &nbsp;|&nbsp;
+  Characters: <span id="charCount">{{ content|length }}</span>
+</div>
+
+<form method="post" id="editForm" action="{{ url_for('edit_file', disk=disk, filename=filename) }}">
+  <textarea id="fileContent" name="new_content" rows="20" cols="100" style="white-space:pre-wrap;font-family:monospace;">{{ content }}</textarea><br>
+  <div class="controls">
+    <button type="button" id="deleteSelection">Delete Selected Text</button>
+    <button type="submit">Save (overwrite)</button>
+  </div>
+</form>
+
+<form method="post" action="{{ url_for('delete_file', disk=disk, filename=filename) }}" style="margin-top:10px;">
+  <button type="submit" onclick="return confirm('Delete this file from the disk?')">Delete File</button>
+</form>
+
+<script>
+function computeCounts(text) {
+  var words = text.trim().split(/\s+/).filter(function(w){ return w.length>0; });
+  return { words: words.length, chars: text.length };
+}
+function updateCounts() {
+  var ta = document.getElementById('fileContent');
+  var counts = computeCounts(ta.value);
+  document.getElementById('wordCount').textContent = counts.words;
+  document.getElementById('charCount').textContent = counts.chars;
+}
+document.getElementById('deleteSelection').addEventListener('click', function () {
+  var ta = document.getElementById('fileContent');
+  var start = ta.selectionStart;
+  var end = ta.selectionEnd;
+  if (start === end) { alert('Select text to delete first.'); return; }
+  var before = ta.value.substring(0, start);
+  var after = ta.value.substring(end);
+  ta.value = before + after;
+  ta.selectionStart = ta.selectionEnd = start;
+  updateCounts();
+});
+var ta = document.getElementById('fileContent');
+ta.addEventListener('input', updateCounts);
+window.addEventListener('DOMContentLoaded', function () { updateCounts(); });
+</script>
+
+</body>
+</html>
